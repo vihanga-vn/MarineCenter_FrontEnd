@@ -16,6 +16,13 @@ export default {
             dark: '#0F766E',
           },
         },
+        ocean: {
+          navy: '#10263B',
+          blue: '#18384D',
+          teal: '#176B82',
+          accent: '#247E91',
+          offwhite: '#F5F7F8',
+        },
       },
     },
   },
