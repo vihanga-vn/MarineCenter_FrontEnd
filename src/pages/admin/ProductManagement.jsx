@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import productService from '../../services/productService';
 import categoryService from '../../services/categoryService';
+import ImageUploadField from '../../components/admin/ImageUploadField';
 
 export default function ProductManagement() {
   const [products, setProducts] = useState([]);
@@ -23,11 +24,13 @@ export default function ProductManagement() {
     brand: '',
     category: '',
     description: '',
+    image: { url: null, publicId: null },
     price: '',
     stockQuantity: 0,
     lowStockThreshold: 5,
     isActive: true,
   });
+  const [imageUploading, setImageUploading] = useState(false);
   const [formError, setFormError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -87,11 +90,13 @@ export default function ProductManagement() {
       brand: '',
       category: categories[0]?._id || '',
       description: '',
+      image: { url: null, publicId: null },
       price: '',
       stockQuantity: 0,
       lowStockThreshold: 5,
       isActive: true,
     });
+    setImageUploading(false);
     setFormError(null);
     setIsModalOpen(true);
   };
@@ -104,11 +109,13 @@ export default function ProductManagement() {
       brand: prod.brand,
       category: prod.category?._id || prod.category || '',
       description: prod.description || '',
+      image: prod.image || { url: null, publicId: null },
       price: prod.price,
       stockQuantity: prod.stockQuantity,
       lowStockThreshold: prod.lowStockThreshold || 5,
       isActive: prod.isActive,
     });
+    setImageUploading(false);
     setFormError(null);
     setIsModalOpen(true);
   };
@@ -378,7 +385,16 @@ export default function ProductManagement() {
                       {prod.partNumber}
                     </td>
                     <td className="py-3.5 px-4 text-gray-200 max-w-xs truncate font-medium">
-                      {prod.name}
+                      <div className="flex items-center gap-2.5">
+                        {prod.image?.url && (
+                          <img
+                            src={prod.image.url}
+                            alt={prod.name}
+                            className="w-8 h-8 rounded object-cover border border-marine-teal/40 shrink-0"
+                          />
+                        )}
+                        <span className="truncate">{prod.name}</span>
+                      </div>
                     </td>
                     <td className="py-3.5 px-4 text-gray-300 text-xs">{prod.brand}</td>
                     <td className="py-3.5 px-4 text-gray-300 text-xs">
@@ -584,6 +600,13 @@ export default function ProductManagement() {
                 />
               </div>
 
+              <ImageUploadField
+                value={formData.image}
+                onChange={(nextImage) => setFormData((prev) => ({ ...prev, image: nextImage }))}
+                folderType="products"
+                onUploadingChange={setImageUploading}
+              />
+
               <div className="flex items-center space-x-2 pt-1">
                 <input
                   type="checkbox"
@@ -608,10 +631,16 @@ export default function ProductManagement() {
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || imageUploading}
                   className="px-5 py-2 bg-marine-teal hover:bg-marine-teal-light text-white text-sm font-semibold rounded-lg shadow-md transition disabled:opacity-50"
                 >
-                  {submitting ? 'Saving...' : editingProduct ? 'Save Changes' : 'Create Product'}
+                  {submitting
+                    ? 'Saving...'
+                    : imageUploading
+                      ? 'Uploading Image...'
+                      : editingProduct
+                        ? 'Save Changes'
+                        : 'Create Product'}
                 </button>
               </div>
             </form>

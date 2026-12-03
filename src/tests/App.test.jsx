@@ -1,13 +1,33 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
 import App from '../App';
 import '../locales/i18n';
 
-describe('App Starter Smoke Test', () => {
-  it('renders the brand heading correctly', () => {
+vi.mock('../services/categoryService', () => ({
+  default: {
+    getAll: vi.fn().mockResolvedValue({ success: true, data: [] }),
+  },
+}));
+
+vi.mock('../services/productService', () => ({
+  default: {
+    getAll: vi.fn().mockResolvedValue({ success: true, data: [] }),
+  },
+}));
+
+describe('App Root Render Test', () => {
+  it('renders customer navigation bar, banner, categories, and hot deals sections', async () => {
     render(<App />);
-    const headingElement = screen.getByRole('heading', { level: 1 });
-    expect(headingElement).toBeInTheDocument();
-    expect(headingElement).toHaveTextContent(/MARINE SERVICE CENTER/i);
+
+    expect(screen.getByAltText('Marine Service Center')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Language selector/i })).toHaveTextContent('English');
+    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Search')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Shop Now/i })).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByText(/No active categories available yet/i)).toBeInTheDocument();
+      expect(screen.getByText('This Week Hot Deals')).toBeInTheDocument();
+    });
   });
 });

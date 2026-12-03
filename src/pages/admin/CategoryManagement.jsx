@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import categoryService from '../../services/categoryService';
+import ImageUploadField from '../../components/admin/ImageUploadField';
 
 export default function CategoryManagement() {
   const [categories, setCategories] = useState([]);
@@ -14,8 +15,10 @@ export default function CategoryManagement() {
     name: '',
     slug: '',
     description: '',
+    image: { url: null, publicId: null },
     isActive: true,
   });
+  const [imageUploading, setImageUploading] = useState(false);
   const [formError, setFormError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -45,8 +48,10 @@ export default function CategoryManagement() {
       name: '',
       slug: '',
       description: '',
+      image: { url: null, publicId: null },
       isActive: true,
     });
+    setImageUploading(false);
     setFormError(null);
     setIsModalOpen(true);
   };
@@ -57,8 +62,10 @@ export default function CategoryManagement() {
       name: cat.name,
       slug: cat.slug,
       description: cat.description || '',
+      image: cat.image || { url: null, publicId: null },
       isActive: cat.isActive,
     });
+    setImageUploading(false);
     setFormError(null);
     setIsModalOpen(true);
   };
@@ -255,7 +262,18 @@ export default function CategoryManagement() {
               <tbody className="divide-y divide-marine-teal/10">
                 {categories.map((cat) => (
                   <tr key={cat._id} className="hover:bg-marine-navy-light/60 transition">
-                    <td className="py-3.5 px-4 font-semibold text-white">{cat.name}</td>
+                    <td className="py-3.5 px-4 font-semibold text-white">
+                      <div className="flex items-center gap-3">
+                        {cat.image?.url && (
+                          <img
+                            src={cat.image.url}
+                            alt={cat.name}
+                            className="w-8 h-8 rounded-full object-cover border border-marine-teal/40 shrink-0"
+                          />
+                        )}
+                        <span>{cat.name}</span>
+                      </div>
+                    </td>
                     <td className="py-3.5 px-4 font-mono text-xs text-marine-teal-light">
                       {cat.slug}
                     </td>
@@ -302,7 +320,7 @@ export default function CategoryManagement() {
       {/* Add / Edit Category Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-marine-navy-dark border border-marine-teal/30 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+          <div className="bg-marine-navy-dark border border-marine-teal/30 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-marine-teal/20">
               <h2 className="text-lg font-bold text-white">
                 {editingCategory ? 'Edit Category' : 'Add New Category'}
@@ -365,6 +383,13 @@ export default function CategoryManagement() {
                 />
               </div>
 
+              <ImageUploadField
+                value={formData.image}
+                onChange={(nextImage) => setFormData((prev) => ({ ...prev, image: nextImage }))}
+                folderType="categories"
+                onUploadingChange={setImageUploading}
+              />
+
               <div className="flex items-center space-x-2 pt-1">
                 <input
                   type="checkbox"
@@ -389,10 +414,16 @@ export default function CategoryManagement() {
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || imageUploading}
                   className="px-5 py-2 bg-marine-teal hover:bg-marine-teal-light text-white text-sm font-semibold rounded-lg shadow-md transition disabled:opacity-50"
                 >
-                  {submitting ? 'Saving...' : editingCategory ? 'Save Changes' : 'Create Category'}
+                  {submitting
+                    ? 'Saving...'
+                    : imageUploading
+                      ? 'Uploading Image...'
+                      : editingCategory
+                        ? 'Save Changes'
+                        : 'Create Category'}
                 </button>
               </div>
             </form>
